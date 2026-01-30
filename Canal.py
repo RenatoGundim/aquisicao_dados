@@ -10,11 +10,11 @@ class Canal:
     """
 
     # Método construtor
-    def __init__(self, id, nome):
-        self.id = id
-        self.nome = nome
+    def __init__(self):
+        self.id = None
+        self.nome = None
     
-    def adicionar(self):
+    def adicionar(self, id, nome):
         """
             Adiciona o canal ao banco de dados.
 
@@ -24,6 +24,8 @@ class Canal:
             Retorno:
             Nenhum.
         """
+        self.id = id
+        self.nome = nome
         bd = aquisicao_dados(id)
         bd.conectar()
         cursor = bd.conn.cursor()
@@ -44,26 +46,26 @@ class Canal:
             cursor.close()
             bd.desconectar( )
 
-        def buscar_todos():
-            """
-                Busca todos os canais no banco de dados.
+    def buscar_todos(self):
+        """
+            Busca todos os canais no banco de dados.
 
-                Parâmetros:
-                Nenhum.
+            Parâmetros:
+            Nenhum.
 
-                Retorno:
-                Lista de tuplas: cada tupla contém o ID e o nome de um canal.
-            """
-            bd = aquisicao_dados(None)
-            bd.conectar()
-            cursor = bd.conn.cursor()
-            try:
-                cursor.execute("SELECT id, nome FROM canal;")
-                canais = cursor.fetchall()
-                return canais
-            except Exception as e:
-                print(f"Erro ao buscar canais no banco de dados: {e}")
-                return []
-            finally:
-                cursor.close()
-                bd.desconectar()
+            Retorno:
+            Lista de tuplas: cada tupla contém o ID e o nome de um canal.
+        """
+        bd = aquisicao_dados(None)
+        bd.conectar()
+        cursor = bd.conn.cursor()
+        try:
+            cursor.execute("SELECT id, nome FROM canal;")
+            canais = cursor.fetchall()
+            return canais
+        except Exception as e:
+            print(f"Erro ao buscar canais no banco de dados: {e}")
+            return []
+        finally:
+            cursor.close()
+            bd.desconectar()

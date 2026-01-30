@@ -2,11 +2,11 @@ from dotenv import load_dotenv
 from youtubeAPIClient import YoutubeAPICliente
 from jsonStorage import jsonStorage
 from aquisicao_dados import aquisicao_dados
+from Canal import Canal
 import os, time, sys, platform
 load_dotenv()
 jsonSt = jsonStorage()
 api = os.getenv('YOUTUBE_API_KEY')
-
 
 def buscar_metadados():
     """
@@ -21,10 +21,11 @@ def buscar_metadados():
 
     # Busca todos os canais do banco de dados
     print("Buscando canais no banco de dados...")
-    canais = aquisicao_dados.buscar_todos_canais()
-    print(f"Foram encontrados {len(canais)} canais no banco de dados.")
+    canais = Canal()
+    lista_canais = canais.buscar_todos()
+    print(f"Foram encontrados {len(lista_canais)} canais no banco de dados.")
     print("Canais encontrados:")
-    for canal in canais:
+    for canal in lista_canais:
         print(f"ID: {canal[0]} | Nome: {canal[1]}")
     print()
     id_canal = str(input("Digite o ID do canal do qual deseja buscar os metadados dos vídeos: "))
@@ -58,10 +59,10 @@ def salvar_metadados(metadados):
 
     # Salva os metadados no banco de dados
     print("Salvando metadados no banco de dados...")
-    bd = aquisicao_dados(id_canal)
+    bd = aquisicao_dados(metadados[0]['id_canal'])
     bd.conectar()
     bd.criarTabelas() # Cria as tabelas necessárias no banco de dados, caso elas não existam.
-    bd.inserirDados(f'{id_canal}.json')
+    bd.inserirDados(f'{metadados[0]["id_canal"]}.json')
     bd.desconectar()
 
 
@@ -76,7 +77,7 @@ def ler_metadados():
         Lista de dicionários: cada dicionário contém os metadados de um vídeo.
     """
     print("Lendo metadados do arquivo JSON...")
-    metadados = jsonSt.ler(f'{id_canal}.json')
+    metadados = jsonSt.ler(f'{self.id_canal}.json')
     return metadados
 
 
@@ -148,11 +149,10 @@ def main():
             os.system(limparConsole)
         elif opcao == '3':
             os.system(limparConsole)
-            from Canal import Canal
             id_novo_canal = str(input("Digite o ID do canal que deseja adicionar: "))
             nome_novo_canal = str(input("Digite o nome do canal que deseja adicionar: "))
-            novo_canal = Canal(id_novo_canal, nome_novo_canal)
-            novo_canal.adicionar()
+            novo_canal = Canal()
+            novo_canal.adicionar(id_novo_canal, nome_novo_canal)
             input("Pressione Enter para continuar...")
             os.system(limparConsole)
         elif opcao == '4':
