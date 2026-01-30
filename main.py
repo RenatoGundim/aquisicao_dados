@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 from youtubeAPIClient import YoutubeAPICliente
 from jsonStorage import jsonStorage
-from banco_dados import aquisicao_dados
+from aquisicao_dados import aquisicao_dados
 import os, time, sys, platform
 load_dotenv()
 jsonSt = jsonStorage()
@@ -117,9 +117,10 @@ def main():
     while True:
         start_time = time.time()
         print("O que deseja fazer?\n")
-        print("1. Buscar metadados de vídeos do canal Microsoft Cloud e salvar em um arquivo JSON e banco de dados.")
-        print("2. Ler metadados de um arquivo JSON e exibir no console.")
-        print("3. Sair do aplicativo.")
+        print("1. Buscar metadados em um canal e salvá-los")
+        print("2. Exibir metadados salvos de um canal.")
+        print("3. Adicionar um canal")
+        print("4. Sair do aplicativo.")
         print()
         opcao = str(input("Digite o número da opção desejada: "))
         if opcao == '1':
@@ -135,6 +136,15 @@ def main():
             input("Pressione Enter para continuar...")
             os.system(limparConsole)
         elif opcao == '3':
+            os.system(limparConsole)
+            from Canal import Canal
+            id_novo_canal = str(input("Digite o ID do canal que deseja adicionar: "))
+            nome_novo_canal = str(input("Digite o nome do canal que deseja adicionar: "))
+            novo_canal = Canal(id_novo_canal, nome_novo_canal)
+            novo_canal.adicionar()
+            input("Pressione Enter para continuar...")
+            os.system(limparConsole)
+        elif opcao == '4':
             print()
             print("Obrigado por usar o aplicativo. Até mais!")
             input("Pressione Enter para sair...")

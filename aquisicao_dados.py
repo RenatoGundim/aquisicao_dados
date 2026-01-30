@@ -25,8 +25,8 @@ class aquisicao_dados:
 
     # Método construtor
     def __init__(self, id_canal):
-        self.host = os.getenv('POSTGRES_HOST', 'localhost')
-        self.database = os.getenv('POSTGRES_DB', 'aquisicao_dados')
+        self.host = os.getenv('POSTGRES_HOST')
+        self.database = os.getenv('POSTGRES_NAME')
         self.user = os.getenv('POSTGRES_USER')
         self.password = os.getenv('POSTGRES_PASSWORD')
         self.conn = None
