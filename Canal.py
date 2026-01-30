@@ -4,8 +4,9 @@ class Canal:
     """
         Classe para representar um canal do YouTube.
 
-        Parâmetros:
-        id_canal (str): ID do canal do YouTube.
+        Atributos:
+        id (str): ID do canal do YouTube.
+        nome (str): Nome do canal do YouTube.
     """
 
     # Método construtor
@@ -42,3 +43,27 @@ class Canal:
         finally:
             cursor.close()
             bd.desconectar( )
+
+        def buscar_todos():
+            """
+                Busca todos os canais no banco de dados.
+
+                Parâmetros:
+                Nenhum.
+
+                Retorno:
+                Lista de tuplas: cada tupla contém o ID e o nome de um canal.
+            """
+            bd = aquisicao_dados(None)
+            bd.conectar()
+            cursor = bd.conn.cursor()
+            try:
+                cursor.execute("SELECT id, nome FROM canal;")
+                canais = cursor.fetchall()
+                return canais
+            except Exception as e:
+                print(f"Erro ao buscar canais no banco de dados: {e}")
+                return []
+            finally:
+                cursor.close()
+                bd.desconectar()

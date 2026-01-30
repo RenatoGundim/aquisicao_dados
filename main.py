@@ -5,7 +5,6 @@ from aquisicao_dados import aquisicao_dados
 import os, time, sys, platform
 load_dotenv()
 jsonSt = jsonStorage()
-id_canal = os.getenv('YOUTUBE_CHANNEL_ID')
 api = os.getenv('YOUTUBE_API_KEY')
 
 
@@ -19,6 +18,18 @@ def buscar_metadados():
         Retorno:
         Lista de dicionários: cada dicionário contém os metadados de um vídeo.
     """
+
+    # Busca todos os canais do banco de dados
+    print("Buscando canais no banco de dados...")
+    canais = aquisicao_dados.buscar_todos_canais()
+    print(f"Foram encontrados {len(canais)} canais no banco de dados.")
+    print("Canais encontrados:")
+    for canal in canais:
+        print(f"ID: {canal[0]} | Nome: {canal[1]}")
+    print()
+    id_canal = str(input("Digite o ID do canal do qual deseja buscar os metadados dos vídeos: "))
+    print(f"ID do canal selecionado: {id_canal}\n")
+
     # Instancia o cliente da API do Youtube
     clienteYoutube = YoutubeAPICliente(api)
 
