@@ -76,8 +76,14 @@ def ler_metadados():
         Retorno:
         Lista de dicionários: cada dicionário contém os metadados de um vídeo.
     """
+    canais = Canal();
+    lista_canais = canais.buscar_todos()
+    print("Canais disponíveis:")
+    for canal in lista_canais:
+        print(f"ID: {canal[0]} | Nome: {canal[1]}")
+    id_canal = str(input("Digite o ID do canal do qual deseja ler os metadados salvos: "))
     print("Lendo metadados do arquivo JSON...")
-    metadados = jsonSt.ler(f'{self.id_canal}.json')
+    metadados = jsonSt.ler(f'{id_canal}.json')
     return metadados
 
 
