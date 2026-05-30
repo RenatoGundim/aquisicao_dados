@@ -1,5 +1,5 @@
 import psycopg2
-from jsonStorage import jsonStorage
+from .jsonStorage import jsonStorage
 from datetime import datetime
 import os
 

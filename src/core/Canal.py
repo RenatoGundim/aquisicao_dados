@@ -1,4 +1,4 @@
-from aquisicao_dados import aquisicao_dados
+from .aquisicao_dados import aquisicao_dados
 
 class Canal:
     """

@@ -1,8 +1,8 @@
 from dotenv import load_dotenv
-from youtubeAPIClient import YoutubeAPICliente
-from jsonStorage import jsonStorage
-from aquisicao_dados import aquisicao_dados
-from Canal import Canal
+from src.core.youtubeAPIClient import YoutubeAPICliente
+from src.core.jsonStorage import jsonStorage
+from src.core.aquisicao_dados import aquisicao_dados
+from src.core.Canal import Canal
 import os, time, sys, platform
 load_dotenv()
 jsonSt = jsonStorage()
