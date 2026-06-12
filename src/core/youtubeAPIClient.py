@@ -5,6 +5,7 @@ from googleapiclient.errors import HttpError
 from dotenv import load_dotenv # Carrega as variáveis de ambiente do arquivo .env
 load_dotenv()
 
+# Classe para interagir com a API do YouTube e buscar metadados de vídeos de um canal específico.
 
 class YoutubeAPICliente:
     """
@@ -107,3 +108,58 @@ class YoutubeAPICliente:
         except HttpError as e:
             print(f"Ocorreu um erro ao extrair metadados: {e}")
             return []
+        
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+
+# Classe para interagir com a API do YouTube e buscar metadados de canais específicos.
+
+class YouTubeChannelScraper:
+    """
+    Classe para extrair metadados de canais do YouTube usando a API oficial.
+    """
+    
+    def __init__(self, api_key: str):
+        self.api_key = api_key
+        # Inicializa o serviço da API do YouTube
+        self.youtube = build('youtube', 'v3', developerKey=self.api_key)
+
+    def obter_metadados_por_id(self, channel_id: str) -> dict:
+        """
+        Busca os metadados de um canal a partir do seu ID (ex: UC_x5XG1OV2P6uZZ5FSM9Ttw).
+        """
+        try:
+            # Fazendo a requisição para a API
+            request = self.youtube.channels().list(
+                part="snippet,statistics",
+                id=channel_id
+            )
+            response = request.execute()
+
+            # Verificando se o canal foi encontrado
+            if not response.get('items'):
+                return {"erro": "Canal não encontrado. Verifique o ID."}
+
+            # Extraindo os dados da resposta JSON
+            channel_data = response['items'][0]
+            snippet = channel_data.get('snippet', {})
+            statistics = channel_data.get('statistics', {})
+
+            # Consolidando o dicionário de metadados
+            metadados = {
+                "id_canal": channel_id,
+                "titulo": snippet.get('title'),
+                "descricao": snippet.get('description'),
+                "data_criacao": snippet.get('publishedAt'),
+                "pais": snippet.get('country', 'Não informado'),
+                "inscritos": int(statistics.get('subscriberCount', 0)),
+                "visualizacoes_totais": int(statistics.get('viewCount', 0)),
+                "total_videos": int(statistics.get('videoCount', 0))
+            }
+
+            return metadados
+
+        except HttpError as e:
+            return {"erro": f"Erro de requisição HTTP: {e.resp.status} - {e.content}"}
+        except Exception as e:
+            return {"erro": f"Erro inesperado: {str(e)}"}

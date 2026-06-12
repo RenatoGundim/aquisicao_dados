@@ -1,5 +1,5 @@
 import customtkinter as ctk
-from src.core.Canal import Canal
+from core.canal import Canal
 
 class janela_selecao_canais(ctk.CTkToplevel):
     def __init__(self, parent):
