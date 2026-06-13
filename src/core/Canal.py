@@ -13,8 +13,15 @@ class Canal:
     def __init__(self):
         self.id = None
         self.nome = None
+        self.descricao = None
+        self.data_criacao = None
+        self.pais = None
+        self.numero_inscritos = None
+        self.visualizacoes_totais = None
+        self.numero_videos = None
+
     
-    def adicionar(self, id, nome):
+    def adicionar(self, metadados):
         """
             Adiciona o canal ao banco de dados.
 
@@ -24,19 +31,19 @@ class Canal:
             Retorno:
             Nenhum.
         """
-        self.id = id
-        self.nome = nome
-        bd = aquisicao_dados(id)
+        self.id = metadados.get("id_canal")
+        self.nome = metadados.get("titulo")
+        bd = aquisicao_dados(self.id)
         bd.conectar()
         cursor = bd.conn.cursor()
         try:
             cursor.execute(
                 """
-                INSERT INTO canal (id, nome)
-                VALUES (%s, %s)
+                INSERT INTO canal (id, nome, descricao, data_criacao, pais, numero_inscritos, visualizacoes_totais, numero_videos)
+                VALUES (%s, %s , %s, %s, %s, %s, %s, %s)
                 ON CONFLICT (id) DO NOTHING;
                 """,
-                (self.id, self.nome)
+                (self.id, self.nome, self.descricao, self.data_criacao, self.pais, self.numero_inscritos, self.visualizacoes_totais, self.numero_videos)
             )
             bd.conn.commit()
             print(f"Canal '{self.nome}' adicionado ao banco de dados.")
@@ -60,7 +67,7 @@ class Canal:
         bd.conectar()
         cursor = bd.conn.cursor()
         try:
-            cursor.execute("SELECT id, nome FROM canal;")
+            cursor.execute("SELECT * FROM canal;")
             canais = cursor.fetchall()
             return canais
         except Exception as e:

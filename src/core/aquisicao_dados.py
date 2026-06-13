@@ -2,6 +2,10 @@ import psycopg2
 from .jsonStorage import jsonStorage
 from datetime import datetime
 import os
+from dotenv import load_dotenv
+
+# Carrega variáveis de ambiente do arquivo .env
+load_dotenv()
 
 class aquisicao_dados:
     """
@@ -29,10 +33,21 @@ class aquisicao_dados:
         self.database = os.getenv('POSTGRES_NAME')
         self.user = os.getenv('POSTGRES_USER')
         self.password = os.getenv('POSTGRES_PASSWORD')
+        self.port = os.getenv('POSTGRES_PORT', '5432')
         self.conn = None
         self.cursor = None
         self.json = jsonStorage()
         self.id_canal = id_canal
+        
+        # Validar variáveis de ambiente
+        if not all([self.host, self.database, self.user, self.password]):
+            print("⚠️  AVISO: Variáveis de ambiente não configuradas!")
+            print("   Crie um arquivo .env na raiz do projeto com as variáveis:")
+            print("   - POSTGRES_HOST")
+            print("   - POSTGRES_NAME")
+            print("   - POSTGRES_USER")
+            print("   - POSTGRES_PASSWORD")
+            print("   Você pode usar .env.example como referência.")
 
 
     def conectar(self):
@@ -46,15 +61,19 @@ class aquisicao_dados:
             Nenhum.
         """
         try:
+            if not all([self.host, self.database, self.user, self.password]):
+                raise Exception("Variáveis de ambiente não configuradas. Crie um arquivo .env com as credenciais do banco de dados.")
+            
             self.conn = psycopg2.connect(
                 host=self.host,
+                port=self.port,
                 database=self.database,
                 user=self.user,
                 password=self.password
             )
-            print("Conexão bem-sucedida ao banco de dados.")
+            print("✅ Conexão bem-sucedida ao banco de dados.")
         except Exception as e:
-            print(f"Erro ao conectar ao banco de dados: {e}")
+            print(f"❌ Erro ao conectar ao banco de dados: {e}")
 
     def desconectar(self):
         """
