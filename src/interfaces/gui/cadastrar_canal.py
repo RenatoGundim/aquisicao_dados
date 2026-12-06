@@ -1,4 +1,6 @@
 import customtkinter as ctk
+import CTkMessagebox as ctkm
+from src.core.Canal import Canal
 
 
 class cadastrar_canal(ctk.CTkToplevel):
@@ -8,41 +10,68 @@ class cadastrar_canal(ctk.CTkToplevel):
 
         # Configuração da janela de cadastro de canal
         self.title("Cadastrar Canal")
-        self.geometry("400x200")
-        self.minsize(300, 150)
+
+        # Limite de tamanho para os campos de entrada
+        def validar_tamanho_id(texto):
+            return len(texto) <= 24
+        def validar_tamanho_nome(texto):
+            return len(texto) <= 100
+
+        # Registra a função de validar tamanho
+        validacao_id = parent.register(validar_tamanho_id)
+        validacao_nome = parent.register(validar_tamanho_nome)
 
         # Elementos da interface
-        self.label = ctk.CTkLabel(self, text="Digite o nome do canal:")
-        self.label.pack(pady=10)
 
-        self.entry_nome_canal = ctk.CTkEntry(self, width=300)
-        self.entry_nome_canal.pack(pady=10)
+        # ID do canal
+        self.label_id = ctk.CTkLabel(self, text="ID:")
+        self.label_id.grid(row=0, column=0, padx=10, pady=5, sticky="w")
+        self.entry_id = ctk.CTkEntry(self, width=300, validate="key", validatecommand=(validacao_id, "%P"))
+        self.entry_id.grid(row=0, column=1, padx=10, pady=5, sticky="w")
 
-        self.btn_cadastrar = ctk.CTkButton(self, text="Pesquisar e Cadastrar", command=self.cadastrar_canal)
-        self.btn_cadastrar.pack(pady=10)
+        # Nome do canal
+        self.label_nome = ctk.CTkLabel(self, text="Nome:")
+        self.label_nome.grid(row=1, column=0, padx=10, pady=5, sticky="w")
+        self.entry_nome = ctk.CTkEntry(self, width=300, validate="key", validatecommand=(validacao_nome, "%P"))
+        self.entry_nome.grid(row=1, column=1, padx=10, pady=5, sticky="w")
 
-    
-    @staticmethod
-    def pesquisar_canal(nome_do_canal, api_key):
-        import requests
+        # Botão para cadastrar o canal
+        self.btn_cadastrar = ctk.CTkButton(self, text="Cadastrar", state="disabled", command=self.cadastrar_canal)
+        self.btn_cadastrar.grid(row=2, column=0, padx=10, pady=10)
 
-        url = "https://www.googleapis.com/youtube/v3/search"
+        # Botão para limpar os campos
+        self.btn_limpar = ctk.CTkButton(self, text="Limpar", state="disabled", command=self.limpar_campos)
+        self.btn_limpar.grid(row=2, column=1, padx=10, pady=10)
 
-        # Definindo os parâmetros da paginação e filtros
-        params = {
-            "part": "snippet",
-            "q": nome_do_canal,
-            "type": "channel",
-            "maxResults": 5,  # Limita aos 5 primeiros resultados
-            "key": api_key,
-        }
+        self.entry_id.bind("<KeyRelease>", lambda _event: self.verificar_campos())
+        self.entry_nome.bind("<KeyRelease>", lambda _event: self.verificar_campos())
 
-        # Fazendo a requisição HTTP GET
-        response = requests.get(url, params=params)
+    def verificar_campos(self):
+        id_canal = self.entry_id.get().strip()
+        nome_canal = self.entry_nome.get().strip()
+        campos_preenchidos = bool(id_canal or nome_canal)
 
-        if response.status_code == 200:
-            dados = response.json()
-            return dados.get("items", [])
-        else:
-            print(f"Erro na API: {response.status_code}")
-            return None
+        self.btn_cadastrar.configure(state="normal" if id_canal and nome_canal else "disabled")
+        self.btn_limpar.configure(state="normal" if campos_preenchidos else "disabled")
+
+    def limpar_campos(self):
+        """Limpa os campos de entrada."""
+        self.entry_id.delete(0, ctk.END)
+        self.entry_nome.delete(0, ctk.END)
+        self.verificar_campos()
+
+    def cadastrar_canal(self):
+        id_canal = self.entry_id.get().strip()
+        nome_canal = self.entry_nome.get().strip()
+        if not id_canal or not nome_canal:
+            ctkm.CTkMessagebox(
+                title="Erro",
+                message="Por favor, preencha todos os campos.",
+                icon="cancel",
+                option_1="OK",
+            )
+            return
+
+        canal = Canal()
+        canal.adicionar(id_canal, nome_canal)
+        self.limpar_campos()

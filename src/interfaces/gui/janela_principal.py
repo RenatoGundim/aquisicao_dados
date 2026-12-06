@@ -1,5 +1,6 @@
 import customtkinter as ctk, CTkMessagebox as ctkm
 from .janela_selecao_canais import janela_selecao_canais
+from .cadastrar_canal import cadastrar_canal
 
 ctk.set_appearance_mode("system")
 ctk.set_default_color_theme("blue")
@@ -37,8 +38,9 @@ class janela_principal(ctk.CTk):
         self.radio3 = ctk.CTkRadioButton(self.frame_opcoes, text="Adicionar um canal", variable=self.radio_var, value="3")
         self.radio3.grid(row=2, column=0, sticky="w", pady=5, padx=5)
 
-        # Inicializar janela de seleção de canais
+        # Inicializar janelas de seleção de canais e cadastro de canal
         self.janela_selecao_canais = None
+        self.janela_cadastro_canal = None
 
         # Frame para os botões
         self.frame_botoes = ctk.CTkFrame(self)
@@ -56,7 +58,13 @@ class janela_principal(ctk.CTk):
                 self.janela_selecao_canais = janela_selecao_canais(self)
             else:
                 self.janela_selecao_canais.focus()  # Traz a janela para o topo
-        
+
+        elif self.radio_var.get() == "3":
+            if self.janela_cadastro_canal is None or not self.janela_cadastro_canal.winfo_exists():
+                self.janela_cadastro_canal = cadastrar_canal(self)
+            else:
+                self.janela_cadastro_canal.focus()  # Traz a janela para o topo
+
     def on_sair_click(self):
         dialogo = ctkm.CTkMessagebox(
             title="Confirmação",
