@@ -75,3 +75,6 @@ class cadastrar_canal(ctk.CTkToplevel):
         canal = Canal()
         canal.adicionar(id_canal, nome_canal)
         self.limpar_campos()
+        parent = self.parent
+        if hasattr(parent, 'atualiza_lista'):
+            parent.atualiza_lista()
