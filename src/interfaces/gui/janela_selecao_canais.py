@@ -3,13 +3,14 @@ from src.core.Canal import Canal
 from .cadastrar_canal import cadastrar_canal
 from .editar_canal import editar_canal
 import CTkMessagebox as ctkm
+import CTkTable as ctkt
+import tkinter as ttk
 
 class janela_selecao_canais(ctk.CTkToplevel):
     def __init__(self, parent):
         super().__init__(parent)
         self.parent = parent
         self.selected_channel = None
-        self.canal = Canal()
 
         # Configuração da janela de seleção de canais
         self.title("Seleção de Canais")
@@ -20,16 +21,22 @@ class janela_selecao_canais(ctk.CTkToplevel):
         self.grid_columnconfigure(1, weight=1)
         self.grid_columnconfigure(2, weight=1)
         self.grid_rowconfigure(1, weight=1)
-        
-        # Elementos da interface
-        self.label = ctk.CTkLabel(self, text="Selecione um canal:")
-        self.label.grid(row=0, column=0, columnspan=3, padx=10, pady=10)
 
-        # Criando um frame rolável que armazenará a lista de canais
-        self.frame_lista = ctk.CTkScrollableFrame(self, width=300, height=200)        
-        self.frame_lista.grid(row=1, column=0, columnspan=3, padx=10, pady=10, sticky="nsew")
+        # Colunas que serão exibidas
+        tabela = ttk.Treeview(
+            self.parent,
+            coluns=("id", "nome"),
+            show="heading"
+        )
 
-        self.atualiza_lista()
+        # Configuração dos cabeçalhos
+        tabela.heading("id", text="ID")
+        tabela.heading("nome", text="Nome")
+
+        # Exibição da tabela
+        tabela.grid(row=1, column=0, expand=True, padx=10, pady=10)
+
+        self.atualiza_lista(tabela)
 
         # Botões para cadastar, atualizar a lista, e excluir canais
         self.btn_cadastrar = ctk.CTkButton(self, text="Cadastrar Canal", command=self.cadastrar_canal)
@@ -43,33 +50,37 @@ class janela_selecao_canais(ctk.CTkToplevel):
 
 
     
-    def atualiza_lista(self):
+    def atualiza_lista(self, tabela):
         """Atualiza a lista de canais do banco de dados"""
-        try:
-            # Limpar o frame antes de atualizar a lista
-            for widget in self.frame_lista.winfo_children():
-                widget.destroy()
+        canal = Canal()
+        resultado = canal.buscar_todos()
+        if resultado is None:
+            return
+        colunas, registros = resultado
 
-            # Obter a lista de canais do banco de dados
-            canais = self.canal.buscar_todos()
-            
-            if not canais:
-                label_vazio = ctk.CTkLabel(self.frame_lista, text="Nenhum canal cadastrado.", text_color="gray")
-                label_vazio.pack(pady=20)
-                return
-            
-            for canal in canais:
-                canal_id, canal_nome = canal
-                btn_canal = ctk.CTkButton(
-                    self.frame_lista, 
-                    text=canal_nome, 
-                    command=lambda c=canal: self.selecionar_canal(c)
-                )
-                btn_canal.pack(pady=5, fill="x", padx=5)
-        except Exception as e:
-            print(f"Erro ao atualizar lista: {e}")
-            label_erro = ctk.CTkLabel(self.frame_lista, text=f"Erro ao carregar canais: {e}", text_color="red")
-            label_erro.pack(pady=20)
+        # Configura as colunas
+        tabela["columns"] = colunas
+        for coluna in colunas:
+            tabela.heading(
+                coluna,
+                text=coluna.capitalize()
+            )
+            tabela.column(
+                coluna,
+                width=130,
+                anchor="center"
+            )
+
+        # Limpa registros anteriores
+        tabela.delete(*tabela.get_children())
+
+        # Insere os registros
+        for registro in registros:
+            tabela.insert(
+                "",
+                "end",
+                values=registro
+            )
 
     def editar_canal(self):
         """Abre a janela de edição de canal"""
@@ -88,9 +99,23 @@ class janela_selecao_canais(ctk.CTkToplevel):
        
     def selecionar_canal(self, canal):
         """Seleciona um canal e processa a ação"""
+        """Restaura a cor de fundo padrão do item ateriormente selecionado"""
+        if self.selected_channel is not None:
+            for widget in self.frame_lista.winfo_children():
+                if isinstance(widget, ctk.CTkButton) and widget.cget("text") == self.selected_channel[1]:
+                    widget.configure(fg_color="#3c3f41")  # Cor padrão do botão
+                    break
+
+        # Destaca o canal selecionado
+        for widget in self.frame_lista.winfo_children():
+            if isinstance(widget, ctk.CTkButton) and widget.cget("text") == canal[1]:
+                widget.configure(fg_color="#0078D7")  # Cor de destaque para o botão selecionado
+                break   
         self.selected_channel = canal
         print(f"Canal selecionado: {canal[1]} (ID: {canal[0]})")
         # Aqui você pode adicionar lógica para buscar metadados, exibir dados, etc.
+
+
 
     # Função para abrir a janela de cadastro de canal
     def cadastrar_canal(self):

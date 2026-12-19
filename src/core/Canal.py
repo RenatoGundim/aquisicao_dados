@@ -119,13 +119,15 @@ class Canal:
         cursor = bd.conn.cursor()
         try:
             cursor.execute("SELECT * FROM canal;")
-            canais = cursor.fetchall()
-            return canais
-        except Exception as e:
-            print(f"Erro ao buscar canais no banco de dados: {e}")
-            return []
+            registros = cursor.fetchall()
+            colunas = [descricao[0] for descricao in cursor.decription]
+            return colunas, registros
+        except psycopg2.Error as erro:
+            print(f"Erro ao buscar canais no banco de dados: {error}")
+            return None
         finally:
-            cursor.close()
+            if cursor is not None:
+                cursor.close()
             bd.desconectar()
 
     def excluir_todos(self):
